@@ -31,8 +31,8 @@ Hypernova does not ponder and has no opening book or endgame tablebase support; 
   reverse futility pruning, late move pruning and reductions (history-adjusted), futility pruning,
   SEE pruning, singular extensions, killer moves, history and continuation history.
 - Board: magic bitboards for move generation and attacks.
-- Evaluation: NNUE, 768 inputs -> 256x2 -> 1, clipped ReLU, int16 quantized, trained with PyTorch on
-  about 90 million positions from Hypernova's own self-play games (no other engine's data or evaluation).
+- Evaluation: NNUE, 768 inputs -> 512x2 -> 1, clipped ReLU, int16 quantized, trained with PyTorch on
+  about 190 million positions from Hypernova's own self-play games (no other engine's data or evaluation).
 - Time management: soft and hard limits, scaled by best-move stability and score drops.
 
 ## Commands outside UCI

@@ -102,7 +102,8 @@ void Position::load(const std::string& fen) {
   accTop = 0;
   if (useNet) {
     if (acc.empty()) acc.resize(256);
-    nnue::refresh(acc[0], board);
+    const int k64[2] = {to64(kings[0]), to64(kings[1])};
+    nnue::refresh(acc[0], board, k64);
   }
 }
 
@@ -147,12 +148,18 @@ void Position::take(int p, int sq) {
 void Position::addPiece(int p, int sq) {
   put(p, sq);
   accumulate(p, sq, 1);
-  if (useNet) nnue::update(acc[accTop], p, to64(sq), 1);
+  if (useNet) {
+    const int k64[2] = {to64(kings[0]), to64(kings[1])};
+    nnue::update(acc[accTop], p, to64(sq), 1, k64);
+  }
 }
 void Position::removePiece(int p, int sq) {
   take(p, sq);
   accumulate(p, sq, -1);
-  if (useNet) nnue::update(acc[accTop], p, to64(sq), -1);
+  if (useNet) {
+    const int k64[2] = {to64(kings[0]), to64(kings[1])};
+    nnue::update(acc[accTop], p, to64(sq), -1, k64);
+  }
 }
 
 std::string Position::fen() const {
@@ -306,7 +313,12 @@ bool Position::makeMove(Move m) {
     removePiece(rook, rf);
     addPiece(rook, rt);
   }
-  if (piece * s == KING) kings[s == WHITE ? 0 : 1] = to;
+  if (piece * s == KING) {
+    const int c = s == WHITE ? 0 : 1;
+    kings[c] = to;
+    // The updates above used the old king square; that is only wrong if the bucket or mirroring changed.
+    if (useNet && nnue::kingKey(c, to64(from)) != nnue::kingKey(c, to64(to))) nnue::refreshSide(acc[accTop], c, board, to64(to));
+  }
 
   key ^= Z.castle[castling];
   castling &= CASTLE_MASK.m[from] & CASTLE_MASK.m[to];
